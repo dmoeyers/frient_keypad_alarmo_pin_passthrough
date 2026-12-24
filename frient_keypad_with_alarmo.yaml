@@ -25,12 +25,6 @@ blueprint:
           description:
             "This is the same as your State Topic, with the addition of /set.\n
             Example: zigbee2mqtt/Keypad/set"
-        pin_list:
-          name: Keypad Pincode List
-          description:
-            "A list of valid PIN codes and RFID tags that can be accepted by
-            your keypad, separated by semicolons \" ; \".\n You can enter either a PIN code
-            or an RFID tag for authentication.\n For example: 1234; +ACF5678B"
     control_panel:
       name: Control Panel
       description: "Manage Control Panel settings and actions triggered by state changes."
@@ -167,8 +161,6 @@ blueprint:
             action: {}
   source_url: https://github.com/Bygood91/frient_keypad_alarmo/blob/main/frient_keypad_with_alarmo.yaml
 variables:
-  pin_list_var: !input pin_list
-  pin_list: "{{ pin_list_var.split(';') }}"
   custom_pincode_1: !input custom_pincode_1
   custom_pincode_2: !input custom_pincode_2
   custom_pincode_3: !input custom_pincode_3
@@ -283,47 +275,47 @@ actions:
               - conditions:
                   - condition: template
                     value_template:
-                      '{{ trigger.payload_json.action_code in pin_list and trigger.payload_json.action
+                      '{{ trigger.payload_json.action
                       == "arm_all_zones" }}'
                 sequence:
                   - action: alarm_control_panel.alarm_arm_away
                     target:
                       entity_id: !input control_panel
                     data:
-                      code: !input pin_control_panel
+                      code: '{{trigger.payload_json.action_code}}'
               - conditions:
                   - condition: template
                     value_template:
-                      '{{ trigger.payload_json.action_code in pin_list and trigger.payload_json.action
+                      '{{ trigger.payload_json.action
                       == "arm_day_zones" }}'
                 sequence:
                   - action: alarm_control_panel.alarm_arm_home
                     target:
                       entity_id: !input control_panel
                     data:
-                      code: !input pin_control_panel
+                      code: '{{trigger.payload_json.action_code}}'
               - conditions:
                   - condition: template
                     value_template:
-                      '{{ trigger.payload_json.action_code in pin_list and trigger.payload_json.action
+                      '{{ trigger.payload_json.action
                       == "arm_night_zones" }}'
                 sequence:
                   - action: alarm_control_panel.alarm_arm_night
                     target:
                       entity_id: !input control_panel
                     data:
-                      code: !input pin_control_panel
+                      code: '{{trigger.payload_json.action_code}}'
               - conditions:
                   - condition: template
                     value_template:
-                      '{{ trigger.payload_json.action_code in pin_list and trigger.payload_json.action
+                      '{{ trigger.payload_json.action
                       == "disarm" }}'
                 sequence:
                   - action: alarm_control_panel.alarm_disarm
                     target:
                       entity_id: !input control_panel
                     data:
-                      code: !input pin_control_panel
+                      code: '{{trigger.payload_json.action_code}}'
               - conditions:
                   - condition: template
                     value_template: '{{ trigger.payload_json.action == "emergency" }}'
@@ -345,7 +337,7 @@ actions:
               - conditions:
                   - condition: template
                     value_template:
-                      "{{ trigger.payload_json.action_code not in pin_list and trigger.payload_json.action_code not in pin_actions_list and trigger.payload_json.action_code | int(-1) != -1 }}"
+                      "{{ trigger.payload_json.action_code not in pin_actions_list and trigger.payload_json.action_code | int(-1) != -1 }}"
                 sequence:
                   - action: mqtt.publish
                     data:
