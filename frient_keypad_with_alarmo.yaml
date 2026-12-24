@@ -40,9 +40,6 @@ blueprint:
               domain:
                 - alarm_control_panel
               multiple: false
-        pin_control_panel:
-          name: Control Panel Pincode
-          description: The Valid PIN Code to be used for controlling Control Panel.
     alarmo_actions:
       name: Actions Triggered by Control Panel State Change
       description: "Define the actions to be performed whenever the alarm panel state changes (e.g., armed, disarmed, triggered)."
